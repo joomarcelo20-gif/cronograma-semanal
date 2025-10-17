@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma Stories - Régia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6f0 50%, #f0e6ff 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 36px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .day-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 6px solid;
+        }
+        
+        .day-section.segunda { border-left-color: #3b82f6; }
+        .day-section.terca { border-left-color: #8b5cf6; }
+        .day-section.quarta { border-left-color: #10b981; }
+        .day-section.quinta { border-left-color: #f59e0b; }
+        .day-section.sexta { border-left-color: #ec4899; }
+        
+        .day-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1f2937;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .day-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .story-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .story-card:hover {
+            border-color: #6366f1;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+        
+        .story-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .story-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .story-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #111827;
+        }
+        
+        .story-type {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: auto;
+        }
+        
+        .story-desc {
+            color: #4b5563;
+            font-size: 15px;
+            margin-bottom: 10px;
+            padding-left: 50px;
+        }
+        
+        .story-details {
+            display: none;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid #e0e7ff;
+        }
+        
+        .story-details.active {
+            display: block;
+        }
+        
+        .detail-item {
+            margin-bottom: 12px;
+        }
+        
+        .detail-label {
+            font-weight: 700;
+            color: #6366f1;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .detail-text {
+            color: #374151;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .ocasional-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border: 3px solid #fbbf24;
+        }
+        
+        .ocasional-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+        
+        .ocasional-list {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .ocasional-item {
+            padding: 12px;
+            border-left: 4px solid #f59e0b;
+            margin-bottom: 10px;
+            color: #1f2937;
+            font-size: 15px;
+            background: #fffbeb;
+            border-radius: 6px;
+        }
+        
+        .tip-box {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 3px solid #10b981;
+        }
+        
+        .tip-title {
+            font-weight: 900;
+            color: #065f46;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .tip-text {
+            color: #064e3b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 28px; }
+            .day-title { font-size: 22px; }
+            .story-title { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header">
+            <h1>📅 CRONOGRAMA DE STORIES RÉGIA</h1>
+            <p>Segunda a Sexta • Estratégico e Flexível</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('cronograma')">📋 Cronograma Semanal</button>
+            <button class="tab-btn" onclick="showTab('ocasionais')">⚡ Situações Ocasionais</button>
+            <button class="tab-btn" onclick="showTab('banco')">💾 Banco de Conteúdo</button>
+        </div>
+
+        <!-- CRONOGRAMA SEMANAL -->
+        <div id="cronograma" class="tab-content active">
+            
+            <!-- SEGUNDA -->
+            <div class="day-section segunda">
+                <div class="day-title">
+                    <span>📘</span>
+                    SEGUNDA-FEIRA
+                    <span class="day-badge">3 STORIES</span>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">1</div>
+                        <div class="story-title">Momento aspiracional</div>
+                        <div class="story-type">CONEXÃO</div>
+                    </div>
+                    <div class="story-desc">Marina tomando café usando chemise - "Segundas pedem seda"</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Fazer ela se imaginar naquele momento de elegância</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto natural você com café + chemise Régia. Luz natural. Momento real.</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Segundas pedem seda. Você merece começar bem"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">2</div>
+                        <div class="story-title">Peça saindo do armário</div>
+                        <div class="story-type">BASTIDORES</div>
+                    </div>
+                    <div class="story-desc">Vídeo pegando peça - cria FOMO</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Criar FOMO de quem não comprou</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Vídeo pegando peça do armário/arara, mostrando a peça dobrada</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Essa vai pra São Paulo hoje. Alguém vai acordar feliz amanhã"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">3</div>
+                        <div class="story-title">Escassez real</div>
+                        <div class="story-type">VENDAS</div>
+                    </div>
+                    <div class="story-desc">Foto chemise + "Só 2 unidades tamanho M" + link</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Vender com urgência real e exclusividade</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto bonita da chemise floral em fundo neutro</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Só 2 unidades tamanho M. Quando essas saírem, essa estampa desaparece pra sempre"</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">🔗 CTA</div>
+                            <div class="detail-text">Link do WhatsApp</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TERÇA -->
+            <div class="day-section terca">
+                <div class="day-title">
+                    <span>📗</span>
+                    TERÇA-FEIRA
+                    <span class="day-badge">3 STORIES</span>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">1</div>
+                        <div class="story-title">Educação que surpreende</div>
+                        <div class="story-type">EDUCAÇÃO</div>
+                    </div>
+                    <div class="story-desc">Close seda movimento - "Por que sua roupa amassa e a minha não?"</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Gerar curiosidade, não ser institucional</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Close na seda em movimento, tecido balançando</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Por que sua roupa amassa e a minha não? (Spoiler: não é mágica, é ciência)"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">2</div>
+                        <div class="story-title">Prova visual impactante</div>
+                        <div class="story-type">EDUCAÇÃO</div>
+                    </div>
+                    <div class="story-desc">Timelapse: dobra, mala, tira - impecável</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Mostrar benefício real, não só falar</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Timelapse: dobra chemise, coloca na mala, fecha, deixa 1h, abre, tira - perfeita</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"48h na mala. Zero amarrotado. Seda indiana é diferente"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">3</div>
+                        <div class="story-title">Convite ao clube</div>
+                        <div class="story-type">VENDAS</div>
+                    </div>
+                    <div class="story-desc">Conjunto bordô - "Só existe 1 no Brasil" + link</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Fazer sentir especial, parte de algo exclusivo</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto linda do conjunto bordô em fundo clean</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Esse conjunto? Só existe 1 no Brasil. Você decide se quer ser a única"</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">🔗 CTA</div>
+                            <div class="detail-text">Link WhatsApp</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUARTA -->
+            <div class="day-section quarta">
+                <div class="day-title">
+                    <span>📕</span>
+                    QUARTA-FEIRA
+                    <span class="day-badge">3 STORIES</span>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">1</div>
+                        <div class="story-title">Bastidores com propósito</div>
+                        <div class="story-type">BASTIDORES</div>
+                    </div>
+                    <div class="story-desc">Vídeo sachê + cartinha - "Porque você não é só um número"</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Mostrar cuidado real, não genérico</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Vídeo curto colocando sachê aromático + escrevendo cartinha manuscrita</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Por que escrevo cartinha pra cada cliente? Porque você não é só um número"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">2</div>
+                        <div class="story-title">Reaproveitar com inteligência</div>
+                        <div class="story-type">CONEXÃO</div>
+                    </div>
+                    <div class="story-desc">Carrossel antigo + enquete "Você é mais floral ou geométrico?"</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Não é só repost, cria conversa real</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como fazer</div>
+                            <div class="detail-text">Pega carrossel antigo do feed sobre estampas, repost no story</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto + Sticker</div>
+                            <div class="detail-text">"Me conta: você é mais floral delicado ou geométrico marcante?" + Enquete com as 2 opções</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">3</div>
+                        <div class="story-title">Lifestyle aspiracional</div>
+                        <div class="story-type">VENDAS</div>
+                    </div>
+                    <div class="story-desc">Cliente/Marina em momento real - vende a experiência</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Vender o momento, não só a peça</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto de cliente (ou você) usando peça em momento real lifestyle</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Aquele almoço com amigas onde você quer se sentir incrível sem esforço. Chemise verde, últimas 3 unidades"</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">🔗 CTA</div>
+                            <div class="detail-text">Link</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUINTA -->
+            <div class="day-section quinta">
+                <div class="day-title">
+                    <span>📙</span>
+                    QUINTA-FEIRA
+                    <span class="day-badge">3 STORIES</span>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">1</div>
+                        <div class="story-title">Derruba objeção</div>
+                        <div class="story-type">EDUCAÇÃO</div>
+                    </div>
+                    <div class="story-desc">MITO vs VERDADE - educação que vende</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Educação estratégica que derruba objeção de preço</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como fazer</div>
+                            <div class="detail-text">2 stories seguidos. Story 1: card com MITO. Story 2: card com VERDADE</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">Story 1: "MITO: Seda é cara e não vale a pena"<br>Story 2: "VERDADE: 1 chemise Régia dura 10 anos. Aquela de fast fashion? 6 meses. Faça as contas"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">2</div>
+                        <div class="story-title">Hook que fisga</div>
+                        <div class="story-type">CONEXÃO</div>
+                    </div>
+                    <div class="story-desc">Caixinha estratégica - pergunta sobre ELA, não o produto</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Gerar engajamento real, não pergunta genérica</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como fazer</div>
+                            <div class="detail-text">Story com fundo bonito + caixinha de perguntas</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Me conta uma coisa: qual peça do seu guarda-roupa te faz sentir poderosa?"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">3</div>
+                        <div class="story-title">Última chance real</div>
+                        <div class="story-type">VENDAS</div>
+                    </div>
+                    <div class="story-desc">Foto embalando - urgência genuína</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Urgência real, não manipulação</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto da peça sendo embalada pra correio</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Indo agora pro correio. Se você tá pensando nessa chemise azul faz dias, é hoje ou nunca"</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">🔗 CTA</div>
+                            <div class="detail-text">Link</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEXTA -->
+            <div class="day-section sexta">
+                <div class="day-title">
+                    <span>📔</span>
+                    SEXTA-FEIRA
+                    <span class="day-badge">3 STORIES</span>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">1</div>
+                        <div class="story-title">Transformação visual</div>
+                        <div class="story-type">BASTIDORES</div>
+                    </div>
+                    <div class="story-desc">Antes/Depois - cabide vs Marina usando</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Mostrar potencial da peça com styling</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">2 fotos: Antes = peça no cabide simples. Depois = você usando com acessórios e atitude</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Mesma peça. Dois universos. Régia + sua atitude = realeza"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">2</div>
+                        <div class="story-title">Encerra escassez</div>
+                        <div class="story-type">VENDAS</div>
+                    </div>
+                    <div class="story-desc">Última peça da estampa - urgência fim de semana</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Urgência de fim de semana para fechar vendas</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto da última peça de determinada estampa</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Última chemise dessa estampa. Segunda começo a semana sem ela no estoque. Quem leva?"</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">🔗 CTA</div>
+                            <div class="detail-text">Link</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="story-card" onclick="toggleDetails(this)">
+                    <div class="story-header">
+                        <div class="story-number">3</div>
+                        <div class="story-title">Fecha com coração</div>
+                        <div class="story-type">CONEXÃO</div>
+                    </div>
+                    <div class="story-desc">Gratidão genuína - encerra semana</div>
+                    <div class="story-details">
+                        <div class="detail-item">
+                            <div class="detail-label">🎯 Objetivo</div>
+                            <div class="detail-text">Humanizar, criar vínculo, não ser só vendedor</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📸 Como gravar</div>
+                            <div class="detail-text">Foto suas mãos + xícara de café, momento contemplativo</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">💬 Texto</div>
+                            <div class="detail-text">"Obrigada por mais uma semana linda. Que seu fim de semana tenha a leveza da seda"</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <div class="tip-title">💡 LEMBRE-SE</div>
+                <div class="tip-text">
+                    • Este cronograma é uma SUGESTÃO, não regra<br>
+                    • Adapte conforme o que acontece na semana<br>
+                    • Se chegou peça nova, muda o cronograma<br>
+                    • 3 stories imperfeitos HOJE > 0 stories perfeitos amanhã
+                </div>
+            </div>
+        </div>
+
+        <!-- SITUAÇÕES OCASIONAIS -->
+        <div id="ocasionais" class="tab-content">
+            <div class="ocasional-card">
+                <div class="ocasional-title">📸 DIA DE SESSÃO DE FOTOS</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">✨ "Hoje é dia de fazer mágica. Sessão de fotos"</div>
+                    <div class="ocasional-item">🎬 Making of real (fotógrafo trabalhando)</div>
+                    <div class="ocasional-item">👀 Sneak peek da melhor foto</div>
+                    <div class="ocasional-item">😅 Behind com falha/erro engraçado</div>
+                    <div class="ocasional-item">📊 Enquete: "Qual dessas no catálogo primeiro?"</div>
+                    <div class="ocasional-item"><strong>TOTAL: 5-7 stories (substitui quase o dia todo)</strong></div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">🎥 DIA DE GRAVAR ANÚNCIOS</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">💪 "Como fazer anúncio de seda sem ser chato?"</div>
+                    <div class="ocasional-item">📐 Teste de ângulos + enquete</div>
+                    <div class="ocasional-item">🎬 Gravando e errando (humaniza)</div>
+                    <div class="ocasional-item">🎁 Preview exclusivo de 5s</div>
+                    <div class="ocasional-item"><strong>TOTAL: 4-5 stories (substitui metade do dia)</strong></div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">📦 CHEGOU REMESSA DA ÍNDIA</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">🚨 "Chegou! Meu coração tá acelerado"</div>
+                    <div class="ocasional-item">📦 Caixa fechada (suspense)</div>
+                    <div class="ocasional-item">😍 Abrindo + reação genuína</div>
+                    <div class="ocasional-item">👗 Mostra 3-4 estampas diferentes</div>
+                    <div class="ocasional-item">🔍 Close em cada estampa única</div>
+                    <div class="ocasional-item">📊 Enquete: "Qual te pegou no coração?"</div>
+                    <div class="ocasional-item">📚 Educação: "Tecido vintage 1980..."</div>
+                    <div class="ocasional-item">💰 Link + disponibilidade real</div>
+                    <div class="ocasional-item"><strong>TOTAL: 10-15 stories (DIA ESPECIAL - ignora cronograma)</strong></div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">🌴 VIAGEM PRAIA/LAZER</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">🧳 Dobrando chemise: "Seda não amassa, eu comprovo"</div>
+                    <div class="ocasional-item">🏖️ Chegada + lugar bonito</div>
+                    <div class="ocasional-item">✨ Tirando da mala: "48h dobrada. Olha como tá"</div>
+                    <div class="ocasional-item">📸 Momento lifestyle usando peça</div>
+                    <div class="ocasional-item">💰 Venda suave com link</div>
+                    <div class="ocasional-item"><strong>TOTAL: 5-7 stories/dia</strong></div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">🎉 EVENTO/FEIRA</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">🚀 "Hoje tem [evento]"</div>
+                    <div class="ocasional-item">💡 Melhor insight que ouviu</div>
+                    <div class="ocasional-item">🤝 Networking (se autorizar)</div>
+                    <div class="ocasional-item">📝 "Descobri que..."</div>
+                    <div class="ocasional-item">🔗 Conexão evento-Régia</div>
+                    <div class="ocasional-item">💭 Reflexão + próximos passos</div>
+                    <div class="ocasional-item"><strong>TOTAL: 8-12 stories</strong></div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">😱 DIA CAÓTICO (ZERO TEMPO)</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">📸 Foto de peça + "Último tamanho G" + link</div>
+                    <div class="ocasional-item">📊 Enquete super simples</div>
+                    <div class="ocasional-item">♻️ Repost de story antigo que deu certo</div>
+                    <div class="ocasional-item"><strong>TOTAL: 3 stories em 3 minutos</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BANCO DE CONTEÚDO -->
+        <div id="banco" class="tab-content">
+            <div class="ocasional-card">
+                <div class="ocasional-title">📸 FOTOS PRONTAS (ter sempre)</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">15 fotos de produtos (ângulos diferentes)</div>
+                    <div class="ocasional-item">5 fotos lifestyle (você/cliente usando)</div>
+                    <div class="ocasional-item">5 detalhes (close estampa, textura, movimento)</div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">🎬 VÍDEOS CURTOS (5-15s)</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">3 vídeos tecido em movimento</div>
+                    <div class="ocasional-item">2 timelapses dobrando/organizando</div>
+                    <div class="ocasional-item">1 vídeo toque comparativo (seda vs sintético)</div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">💬 TEXTOS SALVOS</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">10 frases inspiradoras</div>
+                    <div class="ocasional-item">5 textos de urgência/escassez</div>
+                    <div class="ocasional-item">3 histórias One of a Kind</div>
+                    <div class="ocasional-item">10 benefícios da seda (1 frase cada)</div>
+                </div>
+            </div>
+
+            <div class="ocasional-card">
+                <div class="ocasional-title">♻️ STORIES QUE DERAM CERTO</div>
+                <div class="ocasional-list">
+                    <div class="ocasional-item">Salva os 10 que tiveram mais engajamento</div>
+                    <div class="ocasional-item">Reposte adaptado a cada 30 dias</div>
+                    <div class="ocasional-item">Muda o texto, mantém a estrutura</div>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <div class="tip-title">📊 PROPORÇÃO IDEAL MENSAL</div>
+                <div class="tip-text">
+                    <strong>60 stories/mês (20 dias úteis):</strong><br>
+                    • Vendas com desejo: 24 stories (40%)<br>
+                    • Conexão genuína: 18 stories (30%)<br>
+                    • Bastidores transparente: 12 stories (20%)<br>
+                    • Educação estratégica: 6 stories (10%)
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Esconde todos os conteúdos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active de todos os botões
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Mostra o conteúdo selecionado
+            document.getElementById(tabName).classList.add('active');
+            
+            // Ativa o botão clicado
+            event.target.classList.add('active');
+        }
+
+        function toggleDetails(card) {
+            const details = card.querySelector('.story-details');
+            details.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
